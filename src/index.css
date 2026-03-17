@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,42 +6,51 @@
 
 @layer base {
   :root {
-    --background: 140 15% 97%;
-    --foreground: 150 20% 12%;
+    --background: 48 30% 96%;
+    --foreground: 160 30% 8%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 150 20% 12%;
+    --card: 45 25% 98%;
+    --card-foreground: 160 30% 8%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 150 20% 12%;
+    --popover: 45 25% 98%;
+    --popover-foreground: 160 30% 8%;
 
-    --primary: 145 55% 35%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 152 45% 28%;
+    --primary-foreground: 48 30% 96%;
 
-    --secondary: 140 12% 92%;
-    --secondary-foreground: 150 20% 12%;
+    --secondary: 45 20% 92%;
+    --secondary-foreground: 160 30% 8%;
 
-    --muted: 140 10% 93%;
-    --muted-foreground: 150 8% 45%;
+    --muted: 45 15% 93%;
+    --muted-foreground: 160 10% 42%;
 
-    --accent: 42 75% 52%;
-    --accent-foreground: 42 90% 15%;
+    --accent: 38 72% 50%;
+    --accent-foreground: 38 90% 12%;
 
-    --destructive: 12 65% 45%;
+    --destructive: 4 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 10% 85%;
-    --input: 150 10% 85%;
-    --ring: 145 55% 35%;
+    --border: 45 15% 88%;
+    --input: 45 15% 88%;
+    --ring: 152 45% 28%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    --warning: 35 85% 50%;
-    --warning-foreground: 35 90% 15%;
+    --warning: 38 85% 52%;
+    --warning-foreground: 38 90% 12%;
 
-    --profit: 145 55% 35%;
-    --loss: 12 65% 45%;
-    --breakeven: 35 85% 50%;
+    --profit: 152 50% 38%;
+    --loss: 4 70% 50%;
+    --breakeven: 38 85% 52%;
+
+    --gradient-profit: linear-gradient(135deg, hsl(152 50% 38%), hsl(160 45% 45%));
+    --gradient-loss: linear-gradient(135deg, hsl(4 70% 50%), hsl(15 65% 55%));
+    --gradient-primary: linear-gradient(135deg, hsl(152 45% 28%), hsl(160 40% 35%));
+    --gradient-accent: linear-gradient(135deg, hsl(38 72% 50%), hsl(45 70% 55%));
+
+    --shadow-card: 0 1px 3px hsl(160 30% 8% / 0.04), 0 4px 12px hsl(160 30% 8% / 0.03);
+    --shadow-card-hover: 0 2px 8px hsl(160 30% 8% / 0.06), 0 8px 24px hsl(160 30% 8% / 0.05);
+    --shadow-elevated: 0 4px 16px hsl(160 30% 8% / 0.08), 0 12px 40px hsl(160 30% 8% / 0.06);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -62,6 +71,8 @@
   body {
     @apply bg-background text-foreground font-body antialiased;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -71,13 +82,40 @@
 
 @layer utilities {
   .font-data {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
     font-variant-numeric: tabular-nums;
   }
 
+  .card-glass {
+    @apply bg-card/80 backdrop-blur-sm border border-border/60 rounded-2xl;
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+  }
+
+  .card-glass:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
   .card-matte {
-    @apply bg-card border border-border;
-    box-shadow: 2px 2px 0px hsl(var(--foreground) / 0.05);
+    @apply bg-card border border-border rounded-2xl;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-elevated {
+    @apply bg-card border border-border/40 rounded-2xl;
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+
+  .gradient-profit {
+    background: var(--gradient-profit);
   }
 
   .touch-target {
@@ -99,5 +137,30 @@
 
   .status-warning {
     @apply text-warning;
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(var(--primary) / 0.06) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.2); }
+    50% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
   }
 }

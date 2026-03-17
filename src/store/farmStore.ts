@@ -58,7 +58,7 @@ export const useFarmStore = create<FarmStore>()(
         {
           id: 'welcome',
           role: 'assistant',
-          content: "Good morning 👋\nWelcome to FarmLedger! I'm your farm assistant.\n\nYour batch **Broilers – March 2026** is on Day 18 of 42.\n\n**950 birds alive** • Mortality: 5.0%\n\nYou're on track to make **₦718,000** this batch.\n\nWhat would you like to log today?",
+          content: "Good morning 👋\nWelcome to **HerdLedger**! I'm your farm assistant.\n\nYour batch **Broilers – March 2026** is on Day 18 of 42.\n\n**950 birds alive** • Mortality: 5.0%\n\nYou're on track to make **₦718,000** this batch.\n\nWhat would you like to log today?",
           timestamp: new Date().toISOString(),
         },
       ],
@@ -146,7 +146,7 @@ export const useFarmStore = create<FarmStore>()(
         })),
     }),
     {
-      name: 'farmledger-storage',
+      name: 'herdledger-storage',
     }
   )
 );
