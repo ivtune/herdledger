@@ -1,16 +1,32 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from 'react';
+import BottomNav from '@/components/BottomNav';
+import Dashboard from '@/components/Dashboard';
+import ChatAssistant from '@/components/ChatAssistant';
+import BatchLedger from '@/components/BatchLedger';
+import InventoryView from '@/components/InventoryView';
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+type Tab = 'chat' | 'dashboard' | 'ledger' | 'inventory';
+
+export default function Index() {
+  const [tab, setTab] = useState<Tab>('dashboard');
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background flex flex-col">
+      <div className="flex-1 overflow-hidden">
+        {tab === 'dashboard' && (
+          <div className="h-full overflow-y-auto"><Dashboard /></div>
+        )}
+        {tab === 'chat' && (
+          <div className="h-[calc(100vh-3.5rem)]"><ChatAssistant /></div>
+        )}
+        {tab === 'ledger' && (
+          <div className="h-full overflow-y-auto"><BatchLedger /></div>
+        )}
+        {tab === 'inventory' && (
+          <div className="h-full overflow-y-auto"><InventoryView /></div>
+        )}
+      </div>
+      <BottomNav active={tab} onChange={setTab} />
     </div>
   );
-};
-
-const Index = PlaceholderIndex;
-
-export default Index;
+}
