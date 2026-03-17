@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useFarmStore } from '@/store/farmStore';
-import { Send, Wheat, Skull, Receipt, Pill } from 'lucide-react';
+import { Send, Wheat, Skull, Receipt, Pill, Bot } from 'lucide-react';
 import type { ChatMessage } from '@/types/farm';
+import logo from '@/assets/logo.jpg';
 
 const QUICK_CHIPS = [
   { label: 'Log Feed', icon: Wheat, action: 'feed_usage' as const },
@@ -33,7 +34,6 @@ export default function ChatAssistant() {
     addChatMessage(userMsg);
     setInput('');
 
-    // Parse message
     setTimeout(() => {
       const reply = parseAndRespond(text.trim(), batch.id);
       addChatMessage(reply);
@@ -44,7 +44,6 @@ export default function ChatAssistant() {
     const lower = text.toLowerCase();
     const batch = getActiveBatch()!;
 
-    // Feed usage: "used 2 bags of feed" or "2 bags feed"
     const feedUsageMatch = lower.match(/(?:used?\s+)?(\d+)\s*bags?\s*(?:of\s*)?feed/);
     if (feedUsageMatch) {
       const bags = parseInt(feedUsageMatch[1]);
@@ -53,7 +52,6 @@ export default function ChatAssistant() {
       return makeReply(`✅ Logged **${bags} bag${bags > 1 ? 's' : ''}** of feed used for ${batch.name}.\n\nRemaining inventory: **${Math.max(0, remaining)} bags**`);
     }
 
-    // Feed purchase: "bought 10 bags of feed for 130000" or "bought 10 bags feed ₦130,000"
     const feedBuyMatch = lower.match(/(?:bought?|purchased?)\s+(\d+)\s*bags?\s*(?:of\s*)?feed\s*(?:for\s*)?[₦n]?\s*([\d,]+)/);
     if (feedBuyMatch) {
       const bags = parseInt(feedBuyMatch[1]);
@@ -63,7 +61,6 @@ export default function ChatAssistant() {
       return makeReply(`✅ Purchased **${bags} bags** of feed for **₦${cost.toLocaleString()}**.\n\nNew inventory: **${batch.feedInventory.totalBags - batch.feedInventory.usedBags + bags} bags**`);
     }
 
-    // Mortality: "3 birds died" or "lost 2 birds"
     const mortalityMatch = lower.match(/(\d+)\s*(?:birds?|chicken|animals?)\s*(?:died|dead|lost|death)/i)
       || lower.match(/(?:lost|died|death)\s*(\d+)\s*(?:birds?|chicken|animals?)?/i);
     if (mortalityMatch) {
@@ -82,7 +79,6 @@ export default function ChatAssistant() {
       return makeReply(reply);
     }
 
-    // Generic expense: "spent 5000 on transport"
     const expenseMatch = lower.match(/(?:spent?|paid|bought?)\s*[₦n]?\s*([\d,]+)\s*(?:on|for)\s+(.+)/);
     if (expenseMatch) {
       const amount = parseInt(expenseMatch[1].replace(/,/g, ''));
@@ -97,7 +93,6 @@ export default function ChatAssistant() {
       return makeReply(`✅ Logged expense: **${desc}** — **₦${amount.toLocaleString()}**\n\nThis has been added to your ${batch.name} ledger.`);
     }
 
-    // Default
     return makeReply("I didn't quite catch that. Try something like:\n\n• \"Used 2 bags of feed\"\n• \"3 birds died today\"\n• \"Bought 10 bags feed for ₦130,000\"\n• \"Spent ₦5,000 on transport\"\n\nOr tap one of the quick-log buttons below.");
   };
 
@@ -120,21 +115,33 @@ export default function ChatAssistant() {
 
   return (
     <div className="flex flex-col h-full max-w-lg mx-auto">
+      {/* Chat Header */}
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-border/60 bg-card/80 backdrop-blur-sm">
+        <div className="relative">
+          <img src={logo} alt="HerdLedger" className="w-9 h-9 rounded-xl" />
+          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-profit rounded-full border-2 border-card" />
+        </div>
+        <div>
+          <p className="text-sm font-display font-semibold">HerdLedger Assistant</p>
+          <p className="text-[10px] text-muted-foreground">Always online • Ready to help</p>
+        </div>
+      </div>
+
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 pt-4 pb-2 space-y-3">
-        {chatMessages.map(msg => (
-          <ChatBubble key={msg.id} message={msg} />
+        {chatMessages.map((msg, i) => (
+          <ChatBubble key={msg.id} message={msg} isFirst={i === 0} />
         ))}
       </div>
 
       {/* Quick Chips */}
-      <div className="px-4 pb-2 flex gap-2 overflow-x-auto">
+      <div className="px-4 pb-2 flex gap-2 overflow-x-auto scrollbar-hide">
         {QUICK_CHIPS.map(chip => (
           <button
             key={chip.action}
             onClick={() => handleChip(chip.action)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full border border-border bg-card text-sm font-medium text-foreground whitespace-nowrap
-              active:scale-[0.97] transition-transform duration-200"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border/60 bg-card/80 backdrop-blur-sm text-sm font-medium text-foreground whitespace-nowrap
+              active:scale-[0.97] hover:border-primary/30 hover:bg-primary/5 transition-all duration-200"
           >
             <chip.icon size={14} className="text-primary" />
             {chip.label}
@@ -150,13 +157,13 @@ export default function ChatAssistant() {
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && sendMessage(input)}
             placeholder="Type your farm activity..."
-            className="flex-1 rounded-full border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 touch-target"
+            className="flex-1 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 touch-target transition-all"
           />
           <button
             onClick={() => sendMessage(input)}
             disabled={!input.trim()}
-            className="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground disabled:opacity-40
-              active:scale-[0.97] transition-transform duration-200"
+            className="flex items-center justify-center w-12 h-12 rounded-2xl gradient-primary text-primary-foreground disabled:opacity-40 shadow-sm
+              active:scale-[0.95] transition-all duration-200"
           >
             <Send size={18} />
           </button>
@@ -166,15 +173,20 @@ export default function ChatAssistant() {
   );
 }
 
-function ChatBubble({ message }: { message: ChatMessage }) {
+function ChatBubble({ message, isFirst }: { message: ChatMessage; isFirst?: boolean }) {
   const isUser = message.role === 'user';
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-scale-in`}>
+      {!isUser && (
+        <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center mr-2 mt-1 shrink-0">
+          <Bot size={14} className="text-primary-foreground" />
+        </div>
+      )}
       <div
-        className={`max-w-[85%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap
+        className={`max-w-[80%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap
           ${isUser
-            ? 'bg-primary text-primary-foreground rounded-2xl rounded-br-sm'
-            : 'bg-muted text-foreground rounded-2xl rounded-bl-sm'
+            ? 'gradient-primary text-primary-foreground rounded-2xl rounded-br-md shadow-sm'
+            : 'bg-card border border-border/60 text-foreground rounded-2xl rounded-bl-md shadow-sm'
           }`}
       >
         {renderMarkdown(message.content)}
@@ -184,7 +196,6 @@ function ChatBubble({ message }: { message: ChatMessage }) {
 }
 
 function renderMarkdown(text: string) {
-  // Simple bold parsing
   const parts = text.split(/(\*\*.*?\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
