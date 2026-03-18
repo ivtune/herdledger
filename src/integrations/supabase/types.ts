@@ -14,7 +14,181 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      batches: {
+        Row: {
+          animal_type: string
+          created_at: string
+          current_count: number
+          feed_cost_per_bag: number
+          feed_total_bags: number
+          feed_used_bags: number
+          id: string
+          initial_count: number
+          is_active: boolean
+          market_price_per_animal: number
+          name: string
+          profit_margin_target: number
+          start_date: string
+          target_days: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          animal_type: string
+          created_at?: string
+          current_count: number
+          feed_cost_per_bag?: number
+          feed_total_bags?: number
+          feed_used_bags?: number
+          id?: string
+          initial_count: number
+          is_active?: boolean
+          market_price_per_animal?: number
+          name: string
+          profit_margin_target?: number
+          start_date?: string
+          target_days?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          animal_type?: string
+          created_at?: string
+          current_count?: number
+          feed_cost_per_bag?: number
+          feed_total_bags?: number
+          feed_used_bags?: number
+          id?: string
+          initial_count?: number
+          is_active?: boolean
+          market_price_per_animal?: number
+          name?: string
+          profit_margin_target?: number
+          start_date?: string
+          target_days?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          batch_id: string
+          category: string
+          created_at: string
+          date: string
+          description: string
+          id: string
+          quantity: number | null
+          unit: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          batch_id: string
+          category: string
+          created_at?: string
+          date?: string
+          description: string
+          id?: string
+          quantity?: number | null
+          unit?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          batch_id?: string
+          category?: string
+          created_at?: string
+          date?: string
+          description?: string
+          id?: string
+          quantity?: number | null
+          unit?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mortality_records: {
+        Row: {
+          batch_id: string
+          count: number
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          batch_id: string
+          count: number
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          batch_id?: string
+          count?: number
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mortality_records_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          farm_name: string | null
+          full_name: string | null
+          id: string
+          location: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          farm_name?: string | null
+          full_name?: string | null
+          id?: string
+          location?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          farm_name?: string | null
+          full_name?: string | null
+          id?: string
+          location?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
