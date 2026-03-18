@@ -1,19 +1,20 @@
-import { useFarmStore } from '@/store/farmStore';
-import { getMortalityRate } from '@/types/farm';
-import { Package, Skull, AlertTriangle, ShieldCheck, Activity, Heart } from 'lucide-react';
+import type { BatchWithDetails } from '@/hooks/useBatches';
+import { Package, Skull, AlertTriangle, Heart, Activity } from 'lucide-react';
 
-export default function InventoryView() {
-  const batch = useFarmStore(s => s.getActiveBatch());
+interface Props {
+  batch: BatchWithDetails | null;
+}
 
+export default function InventoryView({ batch }: Props) {
   if (!batch) {
-    return <div className="p-4 text-center text-muted-foreground">No active batch</div>;
+    return <div className="p-8 text-center text-muted-foreground">Select a batch to view inventory</div>;
   }
 
-  const remaining = batch.feedInventory.totalBags - batch.feedInventory.usedBags;
-  const feedPct = batch.feedInventory.totalBags > 0 ? (remaining / batch.feedInventory.totalBags) * 100 : 0;
-  const mortalityRate = getMortalityRate(batch);
-  const totalDeaths = batch.initialCount - batch.currentCount;
-  const survivalRate = ((batch.currentCount / batch.initialCount) * 100).toFixed(1);
+  const remaining = batch.feed_total_bags - batch.feed_used_bags;
+  const feedPct = batch.feed_total_bags > 0 ? (remaining / batch.feed_total_bags) * 100 : 0;
+  const totalDeaths = batch.initial_count - batch.current_count;
+  const mortalityRate = batch.initial_count > 0 ? (totalDeaths / batch.initial_count) * 100 : 0;
+  const survivalRate = ((batch.current_count / batch.initial_count) * 100).toFixed(1);
   const fmt = (n: number) => '₦' + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
   return (
@@ -35,12 +36,12 @@ export default function InventoryView() {
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="p-2.5 bg-muted/50 rounded-xl">
             <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Total</p>
-            <p className="font-data text-xl font-bold">{batch.feedInventory.totalBags}</p>
+            <p className="font-data text-xl font-bold">{batch.feed_total_bags}</p>
             <p className="text-[10px] text-muted-foreground">bags</p>
           </div>
           <div className="p-2.5 bg-muted/50 rounded-xl">
             <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Used</p>
-            <p className="font-data text-xl font-bold">{batch.feedInventory.usedBags}</p>
+            <p className="font-data text-xl font-bold">{batch.feed_used_bags}</p>
             <p className="text-[10px] text-muted-foreground">bags</p>
           </div>
           <div className={`p-2.5 rounded-xl ${remaining <= 3 ? 'bg-destructive/5 border border-destructive/20' : 'bg-muted/50'}`}>
@@ -52,13 +53,10 @@ export default function InventoryView() {
 
         <div className="space-y-1.5">
           <div className="h-3 bg-muted rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${remaining <= 3 ? 'bg-destructive' : 'gradient-primary'}`}
-              style={{ width: `${feedPct}%` }}
-            />
+            <div className={`h-full rounded-full transition-all duration-500 ${remaining <= 3 ? 'bg-destructive' : 'gradient-primary'}`} style={{ width: `${feedPct}%` }} />
           </div>
           <div className="flex justify-between text-[10px] text-muted-foreground">
-            <span>Cost/bag: <span className="font-data font-semibold text-foreground">{fmt(batch.feedInventory.costPerBag)}</span></span>
+            <span>Cost/bag: <span className="font-data font-semibold text-foreground">{fmt(batch.feed_cost_per_bag)}</span></span>
             <span className="font-data font-medium">{feedPct.toFixed(0)}% remaining</span>
           </div>
         </div>
@@ -66,7 +64,7 @@ export default function InventoryView() {
         {remaining <= 3 && (
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-destructive/5 border border-destructive/20">
             <AlertTriangle size={14} className="text-destructive mt-0.5 shrink-0" />
-            <p className="text-xs text-destructive leading-relaxed">Low feed stock! Only {remaining} bags remaining. Purchase more feed soon.</p>
+            <p className="text-xs text-destructive leading-relaxed">Low feed stock! Only {remaining} bags remaining.</p>
           </div>
         )}
       </div>
@@ -91,11 +89,10 @@ export default function InventoryView() {
           </div>
           <div className="p-2.5 bg-profit/5 rounded-xl">
             <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Alive</p>
-            <p className="font-data text-xl font-bold text-profit">{batch.currentCount.toLocaleString()}</p>
+            <p className="font-data text-xl font-bold text-profit">{batch.current_count.toLocaleString()}</p>
           </div>
         </div>
 
-        {/* Survival Bar */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[10px]">
             <span className="text-muted-foreground">Survival Rate</span>
@@ -112,8 +109,8 @@ export default function InventoryView() {
             <div className="text-xs text-destructive space-y-1.5">
               <p className="font-semibold">Mortality above normal (5% threshold)</p>
               <ul className="list-disc list-inside space-y-0.5 text-destructive/80">
-                <li>Check water quality & availability</li>
-                <li>Inspect ventilation systems</li>
+                <li>Check water quality</li>
+                <li>Inspect ventilation</li>
                 <li>Review feed quality</li>
                 <li>Consult a veterinarian</li>
               </ul>
@@ -137,7 +134,7 @@ export default function InventoryView() {
                     <Skull size={12} className="text-destructive" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-destructive">-{m.count} {m.count === 1 ? 'bird' : 'birds'}</p>
+                    <p className="text-sm font-medium text-destructive">-{m.count}</p>
                     {m.note && <p className="text-[10px] text-muted-foreground">{m.note}</p>}
                   </div>
                 </div>
