@@ -1,7 +1,7 @@
-import { useFarmStore } from '@/store/farmStore';
-import { getTotalCost, getCostPerAnimal } from '@/types/farm';
-import type { ExpenseCategory } from '@/types/farm';
+import type { BatchWithDetails } from '@/hooks/useBatches';
 import { Wheat, Baby, Pill, Syringe, Truck, Fuel, Trees, Hammer, MoreHorizontal, TrendingDown, ArrowUpRight } from 'lucide-react';
+
+type ExpenseCategory = 'feed' | 'chicks' | 'medication' | 'vaccines' | 'transport' | 'fuel' | 'bedding' | 'labour' | 'other';
 
 const CATEGORY_META: Record<ExpenseCategory, { label: string; icon: React.ElementType; color: string }> = {
   feed: { label: 'Feed', icon: Wheat, color: 'bg-accent/10 text-accent' },
@@ -15,22 +15,23 @@ const CATEGORY_META: Record<ExpenseCategory, { label: string; icon: React.Elemen
   other: { label: 'Other', icon: MoreHorizontal, color: 'bg-muted text-muted-foreground' },
 };
 
-export default function BatchLedger() {
-  const batch = useFarmStore(s => s.getActiveBatch());
+interface Props {
+  batch: BatchWithDetails | null;
+}
 
+export default function BatchLedger({ batch }: Props) {
   if (!batch) {
-    return <div className="p-4 text-center text-muted-foreground">No active batch</div>;
+    return <div className="p-8 text-center text-muted-foreground">Select a batch to view its ledger</div>;
   }
 
-  const totalCost = getTotalCost(batch);
-  const costPerAnimal = getCostPerAnimal(batch);
+  const totalCost = batch.expenses.reduce((sum, e) => sum + e.amount, 0);
+  const costPerAnimal = batch.current_count > 0 ? totalCost / batch.current_count : 0;
   const fmt = (n: number) => '₦' + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
   const grouped = batch.expenses.reduce<Record<string, number>>((acc, e) => {
     acc[e.category] = (acc[e.category] || 0) + e.amount;
     return acc;
   }, {});
-
   const sortedCategories = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
 
   return (
@@ -40,7 +41,6 @@ export default function BatchLedger() {
         <p className="text-sm text-muted-foreground">{batch.name}</p>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-3 animate-slide-up">
         <div className="card-glass p-4">
           <div className="flex items-center gap-2 mb-1">
@@ -58,11 +58,8 @@ export default function BatchLedger() {
         </div>
       </div>
 
-      {/* Category Breakdown */}
       <div className="card-glass p-4 space-y-4 animate-slide-up" style={{ animationDelay: '0.05s' }}>
-        <h3 className="text-xs font-display font-semibold uppercase tracking-widest text-muted-foreground">
-          Expense Breakdown
-        </h3>
+        <h3 className="text-xs font-display font-semibold uppercase tracking-widest text-muted-foreground">Expense Breakdown</h3>
         {sortedCategories.map(([cat, amount]) => {
           const meta = CATEGORY_META[cat as ExpenseCategory] || CATEGORY_META.other;
           const pct = totalCost > 0 ? (amount / totalCost) * 100 : 0;
@@ -86,16 +83,16 @@ export default function BatchLedger() {
             </div>
           );
         })}
+        {sortedCategories.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-4">No expenses logged yet</p>
+        )}
       </div>
 
-      {/* Recent Entries */}
       <div className="card-glass p-4 space-y-3 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-        <h3 className="text-xs font-display font-semibold uppercase tracking-widest text-muted-foreground">
-          Recent Entries
-        </h3>
+        <h3 className="text-xs font-display font-semibold uppercase tracking-widest text-muted-foreground">Recent Entries</h3>
         <div className="space-y-1 max-h-72 overflow-y-auto">
           {[...batch.expenses].reverse().slice(0, 15).map(e => {
-            const meta = CATEGORY_META[e.category] || CATEGORY_META.other;
+            const meta = CATEGORY_META[e.category as ExpenseCategory] || CATEGORY_META.other;
             return (
               <div key={e.id} className="flex items-center justify-between py-2.5 border-b border-border/40 last:border-0">
                 <div className="flex items-center gap-2.5">
@@ -111,6 +108,9 @@ export default function BatchLedger() {
               </div>
             );
           })}
+          {batch.expenses.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">No entries yet. Use the chat to log expenses.</p>
+          )}
         </div>
       </div>
     </div>
